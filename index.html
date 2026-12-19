@@ -105,7 +105,7 @@ tr.tot td{font-weight:700;background:var(--sea);color:#fff;border-color:var(--se
 tr.tot td .nt{color:var(--sky)}
 tr.hd td{font-weight:700;font-size:14px;color:var(--pink);background:transparent;padding-top:18px}
 tr.off td{opacity:.45}
-@media(max-width:700px){table{font-size:14px}th.mtc,td.mtc{display:none}td .nt{display:none}}
+@media(max-width:700px){table{font-size:14px}th:first-child,td.code{display:none}th,td{padding:8px 6px}td input[type=number]{width:7em}td .nt{display:none}}
 </style>
 <section class="sec" style="padding-top:0">
  <div class="wrap">
@@ -162,6 +162,7 @@ $('rows').innerHTML=
  line('B17','GST on applicable local services','','gstV','gstM')+
  line('B18','Target profit margin','From margin input × payload','c3','c3m')+
  line('FOB','Total FOB price (incl. margin)','Loaded on board at Mundra / JNPT','fob','fobm','tot')+
+ line('USD','Total FOB in USD','','fobu','fobum','tot')+
  '<tr class="hd"><td colspan="5">C · Ocean freight & insurance</td></tr>'+
  line('C1','Ocean freight 20ft FCL → Jebel Ali','','c1','c1m')+
  line('C2','Marine insurance','0.35% on 110% of CIF, by default','c2','c2m')+
@@ -188,7 +189,7 @@ function calc(){
   set('m-'+c,amt/mt);
  }
  const gv=gb*g,c3=n('margin')*mt,fob=a1+sub+gv+c3;
- set('subB',sub);set('subBm',sub/mt);set('gstV',gv);set('gstM',gv/mt);set('fob',fob);set('fobm',fob/mt);
+ set('subB',sub);set('subBm',sub/mt);set('gstV',gv);set('gstM',gv/mt);set('fob',fob);set('fobm',fob/mt);set('fobu',fob/fx,usd);set('fobum',fob/fx/mt,usd);
  const c1=n('freight')*fx,r=n('ins')/100*1.1,c2=r*(fob+c1)/(1-r);
  const cif=fob+c1+c2;
  set('c1',c1);set('c1m',c1/mt);set('c2',c2);set('c2m',c2/mt);set('c3',c3);set('c3m',c3/mt);
@@ -209,7 +210,7 @@ $('copy').addEventListener('click',async()=>{
  const t=[`Rice export quote: 20ft FCL, ${mt} MT, Ex-mill Gadarwara → CIF Jebel Ali`,`FX: ₹${fx} / USD`,``,
  `Ex-mill cost: ${inr(a1)} (${inr(a1/mt)}/MT)`,`Origin charges + GST: ${inr(sub+gv)}`,`Margin: ${inr(c3)}`,`FOB: ${inr(fob)} (${inr(fob/mt)}/MT, ${usd(fob/fx/mt)}/MT)`,
  `Ocean freight: ${inr(c1)}`,`Marine insurance: ${inr(c2)}`,
- `CIF Dubai: ${inr(cif)} = ${usd(cif/fx)}`,`CIF per MT: ${usd(cif/fx/mt)}`].join('\n');
+ `CIF Dubai: ${inr(cif)} = ${usd(cif/fx)}`,`CIF per MT: ${inr(cif/mt)} = ${usd(cif/fx/mt)}`].join('\n');
  try{await navigator.clipboard.writeText(t);say('Summary copied')}catch(e){say('Copy was blocked by the browser')}
 });
 calc();
